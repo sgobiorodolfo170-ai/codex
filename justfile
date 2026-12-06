@@ -207,9 +207,9 @@ log *args:
 # Regenerate the project overview HTML dashboard from git history, docs, and dashboard data.
 [no-cd]
 update-dashboard *args:
-    {{ python }} {{ justfile_directory() }}/scripts/update_project_dashboard.py {args}
+    {{ python }} "{{ justfile_directory() }}/scripts/update_project_dashboard.py" {args}
 
 # Verify that docs/project-dashboard.html is up to date.
 [no-cd]
 check-dashboard:
-    {{ python }} {{ justfile_directory() }}/scripts/update_project_dashboard.py --check
+    {{ python }} "{{ justfile_directory() }}/scripts/update_project_dashboard.py" --check
