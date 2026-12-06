@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codex CLI · 项目概览看板</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green-bg: #dcfce7; --green-fg: #166534;
+      --blue-bg: #dbeafe; --blue-fg: #1e40af;
+      --amber-bg: #fef3c7; --amber-fg: #92400e;
+      --red-bg: #fee2e2; --red-fg: #991b1b;
+      --purple-bg: #f3e8ff; --purple-fg: #6b21a8;
+      --slate-bg: #f1f5f9; --slate-fg: #334155;
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.55;
+      position: relative;
+      margin: 8px 0 0;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand { padding: 0 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+    .brand .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .nav-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+    .nav-list a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 13px;
+    }
+    .nav-list a:hover, .nav-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .sidebar-foot {
+      margin-top: 18px;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .main {
+      flex: 1;
+      max-width: 1180px;
+      padding: 26px 32px 64px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .hero h2 { margin: 0 0 6px; font-size: 22px; }
+    .hero p { margin: 0; color: var(--muted); max-width: 820px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .value { font-size: 24px; font-weight: 700; margin: 4px 0 2px; letter-spacing: -0.02em; }
+    .kpi .hint { font-size: 11.5px; color: var(--muted); }
+    section { margin-bottom: 30px; scroll-margin-top: 18px; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .sec-head h2 { margin: 0; font-size: 17px; }
+    .sec-source { font-size: 12px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .card + .card { margin-top: 12px; }
+    .grid-2 .card + .card, .grid-3 .card + .card { margin-top: 0; }
+    .card h3 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 6px 0; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .subcard {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .subcard-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .badge-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-fg); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-fg); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-fg); }
+    .badge-red { background: var(--red-bg); color: var(--red-fg); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple-fg); }
+    .badge-slate { background: var(--slate-bg); color: var(--slate-fg); }
+    .prio-p0 { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .prio-p1 { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .prio-p2 { background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
+    .phase-tag { font-size: 11.5px; color: var(--accent); font-weight: 600; display: block; margin-bottom: 2px; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; margin: 10px 0 8px; }
+    .progress-bar { flex: 1; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .progress-text { font-size: 12px; font-weight: 600; color: var(--muted); min-width: 34px; text-align: right; }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 12.5px; }
+    .nowrap { white-space: nowrap; }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 600; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .cell-title { font-weight: 600; margin-bottom: 2px; }
+    .path-list { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .toolbar input, .toolbar select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--text);
+    }
+    .toolbar input { min-width: 220px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .arch-diagram {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .arch-layer {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 10px 14px;
+    }
+    .arch-layer-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .arch-boxes { display: flex; flex-wrap: wrap; gap: 6px; }
+    .arch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+    .clean-list { margin: 6px 0 0; padding-left: 18px; }
+    .clean-list li { margin-bottom: 5px; }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; color: #fff; }
+    @media (max-width: 900px) {
+      .layout { flex-direction: column; }
+      .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .main { padding: 18px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Codex CLI 看板</h1>
+        <div class="sub">sgobiorodolfo170-ai/codex</div>
+      </div>
+      <nav>
+        <ul class="nav-list">
+          <li><a href="#overview">概览与核心指标</a></li>
+          <li><a href="#architecture">项目说明与架构</a></li>
+          <li><a href="#tech-stack">技术栈与 Crate 分布</a></li>
+          <li><a href="#roadmap">迭代路线与里程碑</a></li>
+          <li><a href="#todos">待办清单 (6)</a></li>
+          <li><a href="#risks">风险与阻塞 (4)</a></li>
+          <li><a href="#commits">最近提交摘要 (25)</a></li>
+          <li><a href="#docs">项目文档入口 (21)</a></li>
+          <li><a href="#dev-env">开发环境与构建测试</a></li>
+          <li><a href="#conventions">规范约定</a></li>
+          <li><a href="#decisions">关键架构决策 (5)</a></li>
+          <li><a href="#releases">版本记录与自动维护</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>分支:</strong> <code>devin/1796552935-project-dashboard</code></div>
+        <div><strong>HEAD:</strong> <code>64590b212d</code></div>
+        <div><strong>同步基准:</strong> 2026-12-06 (HEAD 64590b212d)</div>
+        <div style="margin-top:6px">维护命令：<code>just update-dashboard</code></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="hero" id="overview">
+        <div class="hero-top">
+          <div>
+            <h2>Codex CLI · 项目进度与工程状态概览</h2>
+            <p>OpenAI 本地运行的 AI 编程 Agent（Rust 多 Crate Workspace + TUI / App Server / Sandbox / TS &amp; Python SDK）</p>
+          </div>
+          <div class="badge-group">
+            <span class="badge badge-green">活跃迭代中</span>
+            <span class="badge badge-blue">Apache-2.0</span>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <span><strong>负责人:</strong> Codex Core Team</span>
+          <span><strong>最新提交:</strong> <code>64590b212d</code> (2026-12-06 10:33 +0000)</span>
+          <span><strong>看板同步基准:</strong> 2026-12-06 (HEAD 64590b212d)</span>
+          <span><strong>数据来源:</strong> <code>git log</code> + <code>Cargo.toml</code> + <code>docs/project-dashboard-data.json</code></span>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">Workspace Crates</div>
+          <div class="value">175</div>
+          <div class="hint">Rust Edition 2024 · 1.99.1</div>
+        </div>
+        <div class="kpi">
+          <div class="label">近 7 天 / 30 天提交</div>
+          <div class="value">393 / 1526</div>
+          <div class="hint">近 30 天活跃贡献者 176 人</div>
+        </div>
+        <div class="kpi">
+          <div class="label">待办清单进度</div>
+          <div class="value">1 / 6</div>
+          <div class="hint">进行中 2 · 受阻 1</div>
+        </div>
+        <div class="kpi">
+          <div class="label">风险与阻塞项</div>
+          <div class="value">4</div>
+          <div class="hint">其中 P0 关键风险 1 项</div>
+        </div>
+        <div class="kpi">
+          <div class="label">项目文档索引</div>
+          <div class="value">21</div>
+          <div class="hint">覆盖 docs/、根文档与 SDK</div>
+        </div>
+      </div>
+
+      <section id="architecture">
+        <div class="sec-head">
+          <h2>项目说明与分层架构</h2>
+          <span class="sec-source">来源：<code>README.md</code> · <code>codex-rs/Cargo.toml</code> · <code>codex-rs/cli/src/main.rs</code></span>
+        </div>
+        <div class="card">
+          <p>Codex CLI 面向本地终端、IDE 集成与自动化流水线，提供交互式 TUI、非交互 exec/review、JSON-RPC App Server 守护进程、独立 Exec Server、跨平台安全沙箱与可扩展的 MCP/Skills/Plugins/Memories 生态。</p>
+          <div class="arch-diagram">
+            <div class="arch-layer">
+              <div class="arch-layer-title"><span>1. 交互入口与多端分发层</span><span class="muted small">CLI / TUI / 非交互 / SDK</span></div>
+              <div class="arch-boxes">
+                <span class="arch-box"><code>codex-rs/cli</code> (Multitool 入口)</span>
+                <span class="arch-box"><code>codex-rs/tui</code> (终端交互界面)</span>
+                <span class="arch-box"><code>codex-rs/exec</code> (无头/CI 执行)</span>
+                <span class="arch-box"><code>codex-cli</code> (@openai/codex npm)</span>
+                <span class="arch-box"><code>sdk/typescript</code></span>
+                <span class="arch-box"><code>sdk/python</code></span>
+              </div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-title"><span>2. 协议与后台服务层</span><span class="muted small">JSON-RPC / 守护进程 / 远程控制</span></div>
+              <div class="arch-boxes">
+                <span class="arch-box"><code>app-server</code> &amp; <code>app-server-daemon</code></span>
+                <span class="arch-box"><code>app-server-protocol</code> (JSON Schema 源)</span>
+                <span class="arch-box"><code>exec-server</code> (独立执行服务)</span>
+                <span class="arch-box"><code>tcp-tunnel</code> / <code>uds</code> / <code>websocket-client</code></span>
+              </div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-title"><span>3. Agent 核心编排与扩展层</span><span class="muted small">线程 / 多 Agent / 上下文压缩 / 生态扩展</span></div>
+              <div class="arch-boxes">
+                <span class="arch-box"><code>codex-rs/core</code> (CodexThread / AgentControl)</span>
+                <span class="arch-box"><code>ext/*</code> (MCP / Skills / Memories / Goal / Web Search)</span>
+                <span class="arch-box"><code>code-mode*</code> (代码模式宿主)</span>
+                <span class="arch-box"><code>hooks</code> &amp; <code>plugin-host</code></span>
+                <span class="arch-box"><code>realtime-webrtc</code> / <code>voice-host</code></span>
+              </div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-title"><span>4. 安全沙箱、模型适配与持久化层</span><span class="muted small">OS 隔离 / 策略审批 / 模型路由 / 状态库</span></div>
+              <div class="arch-boxes">
+                <span class="arch-box"><code>sandboxing</code> / <code>bwrap</code> / <code>linux-sandbox</code> / <code>windows-sandbox-*</code></span>
+                <span class="arch-box"><code>execpolicy</code> &amp; <code>guardian-*</code> &amp; <code>network-proxy</code></span>
+                <span class="arch-box"><code>codex-api</code> / <code>models-manager</code> / <code>ollama</code> / <code>lmstudio</code></span>
+                <span class="arch-box"><code>state</code> (SQLite) / <code>thread-store</code> / <code>rollout*</code> / <code>otel*</code></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tech-stack">
+        <div class="sec-head">
+          <h2>技术栈与 Rust Workspace Crate 分布</h2>
+          <span class="sec-source">来源：<code>rust-toolchain.toml</code> · <code>package.json</code> · <code>.bazelversion</code> · <code>pyproject.toml</code></span>
+        </div>
+        <div class="table-wrap" style="margin-bottom:14px">
+          <table>
+            <thead>
+              <tr><th>维度</th><th>技术选型与锁定版本</th><th>用途说明</th><th>数据来源</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>核心语言</strong></td>
+                <td>Rust <code>1.99.1</code> (Edition 2024)</td>
+                <td>全部 CLI、TUI、Agent Core、App Server 与沙箱实现（共 175 个 Crate）</td>
+                <td><code>codex-rs/rust-toolchain.toml</code></td>
+              </tr>
+              <tr>
+                <td><strong>前端 / CLI 包装</strong></td>
+                <td>Node <code>&gt;=24.22.1</code> · pnpm <code>&gt;=10.34.5</code></td>
+                <td>Monorepo 维护脚本、<code>@openai/codex</code> npm 包装器与 TypeScript SDK</td>
+                <td><code>package.json</code></td>
+              </tr>
+              <tr>
+                <td><strong>TypeScript SDK</strong></td>
+                <td><code>@openai/codex-sdk (TS ^5.9.2)</code> + tsup + Jest</td>
+                <td>面向 Node/TS 应用的编程接入 SDK 与 MCP 一致性测试</td>
+                <td><code>sdk/typescript/package.json</code></td>
+              </tr>
+              <tr>
+                <td><strong>Python SDK</strong></td>
+                <td>Python <code>&gt;=3.10</code> · uv · Pydantic v2</td>
+                <td>基于 app-server JSON Schema 生成强类型模型（CLI 基线 <code>0.153.4</code>）</td>
+                <td><code>sdk/python/pyproject.toml</code></td>
+              </tr>
+              <tr>
+                <td><strong>构建与环境</strong></td>
+                <td>Cargo + Nextest · Bazel <code>9.3.3</code> · Nix Flake · just</td>
+                <td>本地快速测试（just/nextest）、CI 远程缓存与基准测试（Bazel RBE）</td>
+                <td><code>justfile</code> · <code>.bazelversion</code></td>
+              </tr>
+              <tr>
+                <td><strong>存储与观测</strong></td>
+                <td>SQLite (<code>codex-state</code> shim / sqlx) · OpenTelemetry · Rollout Trace</td>
+                <td>本地线程历史索引、状态持久化、离线回放与全链路诊断</td>
+                <td><code>codex-rs/clippy.toml</code> · <code>codex-rs/state</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          
+            <div class="subcard">
+              <div class="subcard-head">
+                <strong>CLI 与终端交互</strong>
+                <span class="badge badge-slate">6 crates</span>
+              </div>
+              <p class="muted small">ansi-escape, arg0, cli, tui, user-input, terminal-detection</p>
+            </div>
+            
+            <div class="subcard">
+              <div class="subcard-head">
+                <strong>Agent 核心与运行时</strong>
+                <span class="badge badge-slate">24 crates</span>
+              </div>
+              <p class="muted small">agent-graph-store, agent-message-board-client, agent-message-board-host, agent-identity, agent-roles, features, install-context, cloud-config 等共 24 个</p>
+            </div>
+            
+            <div class="subcard">
+              <div class="subcard-head">
+                <strong>App Server 与通信协议</strong>
+                <span class="badge badge-slate">15 crates</span>
+              </div>
+              <p class="muted small">app-server, app-server-transport, app-server-daemon, app-server-client, app-server-remote-client, app-server-protocol, app-server-protocol-noop-macros, app-server-test-client 等共 15 个</p>
+            </div>
+            
+            <div class="subcard">
+              <div class="subcard-head">
+                <strong>执行引擎与安全沙箱</strong>
+                <span class="badge badge-slate">24 crates</span>
+              </div>
+              <p class="muted small">bwrap, apply-patch, shell-command, guardian-context, exec, file-system, exec-server-protocol, exec-server 等共 24 个</p>
+            </div>
+            
+            <div class="subcard">
+              <div class="subcard-head">
+                <strong>扩展能力 (ext/* / MCP / Skills / Plugins)</strong>
+                <span class="badge badge-slate">38 crates</span>
+              </div>
+              <p class="muted small">code-mode, code-mode-host, code-mode-protocol, code-mode-runtime, plugin-host, connectors, skills, core-plugin-common 等共 38 个</p>
+            </div>
+            
+            <div class="subcard">
+              <div class="subcard-head">
+                <strong>模型适配与网络代理</strong>
+                <span class="badge badge-slate">19 crates</span>
+              </div>
+              <p class="muted small">aws-auth, backend-client, cloud-client, codex-backend-openapi-models, http-client, http-headers-helper, secrets, keyring-store 等共 19 个</p>
+            </div>
+            
+            <div class="subcard">
+              <div class="subcard-head">
+                <strong>状态存储与可观测性</strong>
+                <span class="badge badge-slate">13 crates</span>
+              </div>
+              <p class="muted small">analytics, attachment-store, feedback, diagnostics, history, rollout, rollout-trace, otel 等共 13 个</p>
+            </div>
+            
+            <div class="subcard">
+              <div class="subcard-head">
+                <strong>基础工具库 (utils/* 等)</strong>
+                <span class="badge badge-slate">36 crates</span>
+              </div>
+              <p class="muted small">build-info, async-utils, codex-home, direct-tool-timing, environment-id, user-verification, v8-poc, utils/absolute-path 等共 36 个</p>
+            </div>
+            
+        </div>
+      </section>
+
+      <section id="roadmap">
+        <div class="sec-head">
+          <h2>迭代路线与里程碑</h2>
+          <span class="sec-source">来源：<code>docs/project-dashboard-data.json</code> + 近期合入提交</span>
+        </div>
+        
+            <div class="card milestone-card">
+              <div class="card-top">
+                <div>
+                  <span class="phase-tag">2026 Q4 · 当前迭代</span>
+                  <h3>M1 · 多 Agent 编排与子 Agent 并发控制</h3>
+                </div>
+                <div class="badge-group">
+                  <span class="badge badge-blue">进行中</span>
+                  <span class="badge prio-p0">P0 · 高优</span>
+                </div>
+              </div>
+              <p>完善 V2/V3 多 Agent 协作、子 Agent 并发配额持久化、直接消息设置与 Settings 工具动态调整推理强度。</p>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:82%"></div></div>
+                <span class="progress-text">82%</span>
+              </div>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Agent Runtime Team</span>
+                <span><strong>目标日期:</strong> 2026-12-20</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>docs/project-dashboard-data.json + git log (#65897/#65907/#65909)</code></span>
+              </div>
+            </div>
+            
+            <div class="card milestone-card">
+              <div class="card-top">
+                <div>
+                  <span class="phase-tag">2026 Q4 · 当前迭代</span>
+                  <h3>M2 · App Server V2 与远程控制/流式检索</h3>
+                </div>
+                <div class="badge-group">
+                  <span class="badge badge-blue">进行中</span>
+                  <span class="badge prio-p0">P0 · 高优</span>
+                </div>
+              </div>
+              <p>推进 thread/search/stream、账户隔离历史、人工命令检查点（humanCommand）与每线程 Web Search 后端选择。</p>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+                <span class="progress-text">75%</span>
+              </div>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> App Server Team</span>
+                <span><strong>目标日期:</strong> 2026-12-31</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>codex-rs/app-server/README.md + git log (#65815)</code></span>
+              </div>
+            </div>
+            
+            <div class="card milestone-card">
+              <div class="card-top">
+                <div>
+                  <span class="phase-tag">2026 Q4 · 持续加固</span>
+                  <h3>M3 · 跨平台沙箱与 Guardian 安全审查</h3>
+                </div>
+                <div class="badge-group">
+                  <span class="badge badge-blue">进行中</span>
+                  <span class="badge prio-p0">P0 · 高优</span>
+                </div>
+              </div>
+              <p>统一 Linux Bubblewrap、macOS 与 Windows Sandbox 行为；在 Guardian 上下文中纳入音频转写与细粒度命令审批策略。</p>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+                <span class="progress-text">70%</span>
+              </div>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Security &amp; Sandbox Team</span>
+                <span><strong>目标日期:</strong> 2027-01-15</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>codex-rs/sandboxing + git log (#65817/#65872)</code></span>
+              </div>
+            </div>
+            
+            <div class="card milestone-card">
+              <div class="card-top">
+                <div>
+                  <span class="phase-tag">2027 Q1 · 规划中</span>
+                  <h3>M4 · Code Mode 宿主与扩展生态标准化</h3>
+                </div>
+                <div class="badge-group">
+                  <span class="badge badge-purple">规划中</span>
+                  <span class="badge prio-p1">P1 · 中优</span>
+                </div>
+              </div>
+              <p>稳定 code-mode-host 独立运行、Hook 大输入分块传输、内置 Skills 目录裁剪与 Plugin 归档校验。</p>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+                <span class="progress-text">45%</span>
+              </div>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Extensions &amp; SDK Team</span>
+                <span><strong>目标日期:</strong> 2027-02-15</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>codex-rs/code-mode* + git log (#65892/#65895/#65905)</code></span>
+              </div>
+            </div>
+            
+            <div class="card milestone-card">
+              <div class="card-top">
+                <div>
+                  <span class="phase-tag">2026 Q3 · 已达成</span>
+                  <h3>M5 · Rust Edition 2024 Workspace 与多语言 SDK 协议对齐</h3>
+                </div>
+                <div class="badge-group">
+                  <span class="badge badge-green">已完成</span>
+                  <span class="badge prio-p1">P1 · 中优</span>
+                </div>
+              </div>
+              <p>完成 175 个 Crate 的 Workspace 模块化治理，统一由 app-server-protocol JSON Schema 驱动 Python/TypeScript SDK。</p>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+                <span class="progress-text">100%</span>
+              </div>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Platform Team</span>
+                <span><strong>目标日期:</strong> 2026-10-31</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>codex-rs/Cargo.toml + sdk/python/pyproject.toml</code></span>
+              </div>
+            </div>
+            
+      </section>
+
+      <section id="todos">
+        <div class="sec-head">
+          <h2>待办清单</h2>
+          <span class="sec-source">来源：<code>docs/project-dashboard-data.json</code>（支持按状态/优先级/关键词实时筛选）</span>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="todo-search" placeholder="搜索待办标题、编号、负责人或路径..." />
+          <select id="todo-status-filter">
+            <option value="">全部状态</option>
+            <option value="in_progress">进行中</option>
+            <option value="todo">待开始</option>
+            <option value="blocked">受阻</option>
+            <option value="done">已完成</option>
+          </select>
+          <select id="todo-priority-filter">
+            <option value="">全部优先级</option>
+            <option value="P0">P0 · 高优</option>
+            <option value="P1">P1 · 中优</option>
+            <option value="P2">P2 · 常规</option>
+          </select>
+          <span class="muted small" id="todo-count-label">显示 6 / 6 项</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>编号</th>
+                <th>事项与关联路径</th>
+                <th>状态</th>
+                <th>优先级</th>
+                <th>负责人</th>
+                <th>更新时间</th>
+                <th>数据来源</th>
+              </tr>
+            </thead>
+            <tbody id="todo-tbody">
+              
+            <tr class="todo-row" data-status="in_progress" data-priority="P0" data-search="todo-01 完善 app server 实验性协议稳定化与客户端兼容文档 梳理 thread/search/stream、thread/memory/read、humancommand 审批等 experimentalapi 的降级策略与 sdk 对齐清单。 app server team 协议与服务 codex-rs/app-server/readme.md codex-rs/app-server-protocol">
+              <td><code>TODO-01</code></td>
+              <td>
+                <div class="cell-title">完善 App Server 实验性协议稳定化与客户端兼容文档</div>
+                <div class="muted small">梳理 thread/search/stream、thread/memory/read、humanCommand 审批等 experimentalApi 的降级策略与 SDK 对齐清单。</div>
+                <div class="path-list"><code>codex-rs/app-server/README.md</code> <code>codex-rs/app-server-protocol</code></div>
+              </td>
+              <td><span class="badge badge-blue">进行中</span></td>
+              <td><span class="badge prio-p0">P0 · 高优</span></td>
+              <td>App Server Team</td>
+              <td class="nowrap">2026-12-06</td>
+              <td><code class="small">codex-rs/app-server/README.md</code></td>
+            </tr>
+            
+            <tr class="todo-row" data-status="in_progress" data-priority="P0" data-search="todo-02 补齐 windows 本地提供者选择与沙箱启动边界测试 结合近期 windows 启动草稿保留与 pty 工作目录校验修复，补充跨平台集成回归用例。 cli &amp; windows team 跨平台稳定性 codex-rs/windows-sandbox-rs codex-rs/tui">
+              <td><code>TODO-02</code></td>
+              <td>
+                <div class="cell-title">补齐 Windows 本地提供者选择与沙箱启动边界测试</div>
+                <div class="muted small">结合近期 Windows 启动草稿保留与 PTY 工作目录校验修复，补充跨平台集成回归用例。</div>
+                <div class="path-list"><code>codex-rs/windows-sandbox-rs</code> <code>codex-rs/tui</code></div>
+              </td>
+              <td><span class="badge badge-blue">进行中</span></td>
+              <td><span class="badge prio-p0">P0 · 高优</span></td>
+              <td>CLI &amp; Windows Team</td>
+              <td class="nowrap">2026-12-06</td>
+              <td><code class="small">git log (#65900/#65872)</code></td>
+            </tr>
+            
+            <tr class="todo-row" data-status="todo" data-priority="P1" data-search="todo-03 整理多 agent 并发配额与推理强度默认值的用户配置说明 将新合入的 subagent 并发上限持久化与 reasoning effort 动态调整写入配置文档和示例。 docs &amp; dx team 文档与体验 docs/config.md docs/example-config.md">
+              <td><code>TODO-03</code></td>
+              <td>
+                <div class="cell-title">整理多 Agent 并发配额与推理强度默认值的用户配置说明</div>
+                <div class="muted small">将新合入的 subagent 并发上限持久化与 reasoning effort 动态调整写入配置文档和示例。</div>
+                <div class="path-list"><code>docs/config.md</code> <code>docs/example-config.md</code></div>
+              </td>
+              <td><span class="badge badge-slate">待开始</span></td>
+              <td><span class="badge prio-p1">P1 · 中优</span></td>
+              <td>Docs &amp; DX Team</td>
+              <td class="nowrap">2026-12-06</td>
+              <td><code class="small">git log (#65907/#65909)</code></td>
+            </tr>
+            
+            <tr class="todo-row" data-status="todo" data-priority="P1" data-search="todo-04 评估 175-crate workspace 的增量构建与 nextest 分层提速方案 优化 bazel/cargo 缓存命中率，减少高频修改 core/tui 时的本地编译与 ci 反馈耗时。 build &amp; infra team 工程效能 justfile module.bazel .github/workflows/rust-ci.yml">
+              <td><code>TODO-04</code></td>
+              <td>
+                <div class="cell-title">评估 175-Crate Workspace 的增量构建与 Nextest 分层提速方案</div>
+                <div class="muted small">优化 Bazel/Cargo 缓存命中率，减少高频修改 core/tui 时的本地编译与 CI 反馈耗时。</div>
+                <div class="path-list"><code>justfile</code> <code>MODULE.bazel</code> <code>.github/workflows/rust-ci.yml</code></div>
+              </td>
+              <td><span class="badge badge-slate">待开始</span></td>
+              <td><span class="badge prio-p1">P1 · 中优</span></td>
+              <td>Build &amp; Infra Team</td>
+              <td class="nowrap">2026-12-06</td>
+              <td><code class="small">codex-rs/Cargo.toml + justfile</code></td>
+            </tr>
+            
+            <tr class="todo-row" data-status="blocked" data-priority="P2" data-search="todo-05 同步 changelog.md 与 github releases 版本索引 当前 changelog.md 仅保留 unreleased 条目，需保持日常版本摘要与关键破坏性变更可追溯。 release engineering 发布治理 changelog.md .github/workflows/rust-release.yml">
+              <td><code>TODO-05</code></td>
+              <td>
+                <div class="cell-title">同步 CHANGELOG.md 与 GitHub Releases 版本索引</div>
+                <div class="muted small">当前 CHANGELOG.md 仅保留 Unreleased 条目，需保持日常版本摘要与关键破坏性变更可追溯。</div>
+                <div class="path-list"><code>CHANGELOG.md</code> <code>.github/workflows/rust-release.yml</code></div>
+              </td>
+              <td><span class="badge badge-red">受阻</span></td>
+              <td><span class="badge prio-p2">P2 · 常规</span></td>
+              <td>Release Engineering</td>
+              <td class="nowrap">2026-12-06</td>
+              <td><code class="small">CHANGELOG.md</code></td>
+            </tr>
+            
+            <tr class="todo-row" data-status="done" data-priority="P1" data-search="todo-06 上线项目概览 html 看板与每日/按需自动同步机制 通过 scripts/update_project_dashboard.py、justfile 命令及 github actions 定时任务自动同步提交、文档与待办状态。 devex 项目管理 docs/project-dashboard.html docs/project-dashboard-data.json .github/workflows/update-project-dashboard.yml">
+              <td><code>TODO-06</code></td>
+              <td>
+                <div class="cell-title">上线项目概览 HTML 看板与每日/按需自动同步机制</div>
+                <div class="muted small">通过 scripts/update_project_dashboard.py、justfile 命令及 GitHub Actions 定时任务自动同步提交、文档与待办状态。</div>
+                <div class="path-list"><code>docs/project-dashboard.html</code> <code>docs/project-dashboard-data.json</code> <code>.github/workflows/update-project-dashboard.yml</code></div>
+              </td>
+              <td><span class="badge badge-green">已完成</span></td>
+              <td><span class="badge prio-p1">P1 · 中优</span></td>
+              <td>DevEx</td>
+              <td class="nowrap">2026-12-06</td>
+              <td><code class="small">scripts/update_project_dashboard.py</code></td>
+            </tr>
+            
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="risks">
+        <div class="sec-head">
+          <h2>风险与阻塞</h2>
+          <span class="sec-source">来源：<code>docs/project-dashboard-data.json</code> · CI 配置与近期缺陷追踪</span>
+        </div>
+        <div class="grid-2">
+          
+            <div class="card risk-card">
+              <div class="card-top">
+                <h3>RISK-01 · 大型 Rust Workspace 全量构建与测试耗时高</h3>
+                <div class="badge-group">
+                  <span class="badge badge-blue">持续监控</span>
+                  <span class="badge prio-p1">P1 · 中优</span>
+                </div>
+              </div>
+              <p><strong>影响：</strong>175 个 Crate 带来较高的冷启动编译时间与 target/ 磁盘占用，可能拖慢本地迭代与 CI 队列。</p>
+              <p><strong>缓解与下一步：</strong>本地优先使用 just test -p &lt;crate&gt; 与 cargo-nextest；CI 结合 Bazel RBE 与增量缓存；严格禁止引入无必要 feature 组合。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Build &amp; Infra Team</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>docs/install.md + justfile</code></span>
+              </div>
+            </div>
+            
+            <div class="card risk-card">
+              <div class="card-top">
+                <h3>RISK-02 · 跨平台沙箱与终端行为差异（Linux / macOS / Windows WSL2）</h3>
+                <div class="badge-group">
+                  <span class="badge badge-amber">活跃关注</span>
+                  <span class="badge prio-p0">P0 · 高优</span>
+                </div>
+              </div>
+              <p><strong>影响：</strong>Bubblewrap、macOS 与 Windows Sandbox 在文件系统挂载、PTY 工作目录校验及剪贴板转发上存在平台特异性缺陷。</p>
+              <p><strong>缓解与下一步：</strong>按平台拆分 CI（rust-ci-full-nextest-platform.yml / rust-release-windows.yml），关键修复同步补齐平台测试。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Security &amp; Sandbox Team</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>.github/workflows + git log (#65872/#65900)</code></span>
+              </div>
+            </div>
+            
+            <div class="card risk-card">
+              <div class="card-top">
+                <h3>RISK-03 · App Server 实验性 API 与旧版客户端兼容性漂移</h3>
+                <div class="badge-group">
+                  <span class="badge badge-blue">持续监控</span>
+                  <span class="badge prio-p1">P1 · 中优</span>
+                </div>
+              </div>
+              <p><strong>影响：</strong>旧客户端忽略新增过滤字段（如 includedThreadIds）或不支持 humanCommand 审批时可能导致误判或拒绝执行。</p>
+              <p><strong>缓解与下一步：</strong>强制通过初始化能力位（experimentalApi / requiredHumanApproval）协商，并在 app-server/README.md 明确回退语义。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> App Server Team</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>codex-rs/app-server/README.md</code></span>
+              </div>
+            </div>
+            
+            <div class="card risk-card">
+              <div class="card-top">
+                <h3>RISK-04 · 高频提交下的文档与版本说明滞后</h3>
+                <div class="badge-group">
+                  <span class="badge badge-red">受阻</span>
+                  <span class="badge prio-p2">P2 · 常规</span>
+                </div>
+              </div>
+              <p><strong>影响：</strong>近 30 天提交超过 1500 次，仓库内 docs/*.md 多为外链跳转且 CHANGELOG.md 更新频率低，新人上手需翻查多处源码。</p>
+              <p><strong>缓解与下一步：</strong>引入本自动化概览看板每日同步提交与状态，并逐步将关键变更沉淀到文档入口。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Release Engineering</span>
+                <span><strong>更新时间:</strong> 2026-12-06</span>
+                <span><strong>数据来源:</strong> <code>git log + CHANGELOG.md</code></span>
+              </div>
+            </div>
+            
+        </div>
+      </section>
+
+      <section id="commits">
+        <div class="sec-head">
+          <h2>最近提交摘要（最新 25 条）</h2>
+          <span class="sec-source">来源：<code>git log -n 25</code>（自动提取，最后同步 HEAD <code>64590b212d</code>）</span>
+        </div>
+        <div class="pill-row"><span class="pill">Agent Core <strong>5</strong></span><span class="pill">Extensions / Hooks <strong>5</strong></span><span class="pill">Docs <strong>4</strong></span><span class="pill">TUI / CLI <strong>3</strong></span><span class="pill">Sandbox / Security <strong>3</strong></span><span class="pill">Core / Infra <strong>2</strong></span><span class="pill">Code Mode <strong>1</strong></span><span class="pill">Models / Cloud <strong>1</strong></span><span class="pill">App Server <strong>1</strong></span></div>
+        <div class="toolbar">
+          <input type="search" id="commit-search" placeholder="搜索提交摘要、SHA、作者..." />
+          <select id="commit-module-filter">
+            <option value="">全部模块</option>
+            <option value="Agent Core">Agent Core</option><option value="App Server">App Server</option><option value="Code Mode">Code Mode</option><option value="Core / Infra">Core / Infra</option><option value="Docs">Docs</option><option value="Extensions / Hooks">Extensions / Hooks</option><option value="Models / Cloud">Models / Cloud</option><option value="Sandbox / Security">Sandbox / Security</option><option value="TUI / CLI">TUI / CLI</option>
+          </select>
+          <span class="muted small" id="commit-count-label">显示 25 / 25 条</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>SHA</th><th>日期</th><th>模块归类</th><th>提交摘要</th><th>作者</th></tr>
+            </thead>
+            <tbody id="commit-tbody">
+              
+            <tr class="commit-row" data-module="Docs" data-search="64590b212d67ab5710f2577228be472e7f9dba1f 64590b212d sandy fix: quote dashboard script path in justfile recipes docs">
+              <td class="nowrap"><code>64590b212d</code></td>
+              <td class="nowrap">2026-12-06</td>
+              <td><span class="badge badge-slate">Docs</span></td>
+              <td>fix: quote dashboard script path in justfile recipes</td>
+              <td class="nowrap">sandy</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Core / Infra" data-search="3a2803df07511407e0565416dc0794b8d39afd46 3a2803df07 sandy fix: include full commit sha in commit search index core / infra">
+              <td class="nowrap"><code>3a2803df07</code></td>
+              <td class="nowrap">2026-12-06</td>
+              <td><span class="badge badge-slate">Core / Infra</span></td>
+              <td>fix: include full commit SHA in commit search index</td>
+              <td class="nowrap">sandy</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Core / Infra" data-search="af88acec04f23160106342f7abec013050373892 af88acec04 sandy fix: include related_paths in todo search index core / infra">
+              <td class="nowrap"><code>af88acec04</code></td>
+              <td class="nowrap">2026-12-06</td>
+              <td><span class="badge badge-slate">Core / Infra</span></td>
+              <td>fix: include related_paths in todo search index</td>
+              <td class="nowrap">sandy</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Docs" data-search="eed28bc62c2e588dba24fb2a97a2e5c2c08d69a8 eed28bc62c sandy fix: exclude dashboard-only commits from git snapshot calculation docs">
+              <td class="nowrap"><code>eed28bc62c</code></td>
+              <td class="nowrap">2026-12-06</td>
+              <td><span class="badge badge-slate">Docs</span></td>
+              <td>fix: exclude dashboard-only commits from git snapshot calculation</td>
+              <td class="nowrap">sandy</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Docs" data-search="130e6f3696ba8d412209dd38f7f7e1975b5873f8 130e6f3696 sandy fix: satisfy codespell in update_project_dashboard.py docs">
+              <td class="nowrap"><code>130e6f3696</code></td>
+              <td class="nowrap">2026-12-06</td>
+              <td><span class="badge badge-slate">Docs</span></td>
+              <td>fix: satisfy codespell in update_project_dashboard.py</td>
+              <td class="nowrap">sandy</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Docs" data-search="7447e5c5d81a29ffbe4032ebbcdd4e832bc79aa7 7447e5c5d8 sandy docs: add html project overview dashboard and auto-maintenance workflow docs">
+              <td class="nowrap"><code>7447e5c5d8</code></td>
+              <td class="nowrap">2026-12-06</td>
+              <td><span class="badge badge-slate">Docs</span></td>
+              <td>docs: add HTML project overview dashboard and auto-maintenance workflow</td>
+              <td class="nowrap">sandy</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Agent Core" data-search="a4f5ee362b77f5d11d0ddd4a82d408f2d8fe08dc a4f5ee362b jif let the codex settings tool change reasoning effort (#65909) agent core">
+              <td class="nowrap"><code>a4f5ee362b</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Agent Core</span></td>
+              <td>Let the Codex settings tool change reasoning effort (#65909) <a href="https://github.com/openai/codex/pull/65909" target="_blank" rel="noopener">#65909</a></td>
+              <td class="nowrap">jif</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Agent Core" data-search="71017f8ce3f93f16c04a72a6bfdb7dcccb43825a 71017f8ce3 jif let users save approved subagent limits as defaults (#65907) agent core">
+              <td class="nowrap"><code>71017f8ce3</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Agent Core</span></td>
+              <td>Let users save approved subagent limits as defaults (#65907) <a href="https://github.com/openai/codex/pull/65907" target="_blank" rel="noopener">#65907</a></td>
+              <td class="nowrap">jif</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Extensions / Hooks" data-search="7f86de879dcab9814af7e7b5c8620bd9c14cda7f 7f86de879d jif add a bundled skill for matching codex settings to the task (#65905) extensions / hooks">
+              <td class="nowrap"><code>7f86de879d</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Extensions / Hooks</span></td>
+              <td>Add a bundled skill for matching Codex settings to the task (#65905) <a href="https://github.com/openai/codex/pull/65905" target="_blank" rel="noopener">#65905</a></td>
+              <td class="nowrap">jif</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="TUI / CLI" data-search="47d3db8a15da62466f22fc8a5f80643524319ee4 47d3db8a15 felipe coury preserve startup drafts around local provider selection on windows (#65900) tui / cli">
+              <td class="nowrap"><code>47d3db8a15</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">TUI / CLI</span></td>
+              <td>Preserve startup drafts around local provider selection on Windows (#65900) <a href="https://github.com/openai/codex/pull/65900" target="_blank" rel="noopener">#65900</a></td>
+              <td class="nowrap">Felipe Coury</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="TUI / CLI" data-search="a64d36ba81bfd4602c67b7b845d7c2bf0487a0f8 a64d36ba81 felipe coury forward clipboard copies from codex in hc sessions (#65898) tui / cli">
+              <td class="nowrap"><code>a64d36ba81</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">TUI / CLI</span></td>
+              <td>Forward clipboard copies from Codex in hc sessions (#65898) <a href="https://github.com/openai/codex/pull/65898" target="_blank" rel="noopener">#65898</a></td>
+              <td class="nowrap">Felipe Coury</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Agent Core" data-search="6c99dacf69f7456ca8acc22f0fa9c53e10aec493 6c99dacf69 jif let users adjust subagent concurrency for the current session (#65897) agent core">
+              <td class="nowrap"><code>6c99dacf69</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Agent Core</span></td>
+              <td>Let users adjust subagent concurrency for the current session (#65897) <a href="https://github.com/openai/codex/pull/65897" target="_blank" rel="noopener">#65897</a></td>
+              <td class="nowrap">jif</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Code Mode" data-search="64486281e3b6fc148ef02d663b259ba9099b145d 64486281e3 jif expose live turn settings in code mode and fix v2 slot accounting (#65895) code mode">
+              <td class="nowrap"><code>64486281e3</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Code Mode</span></td>
+              <td>Expose live turn settings in Code Mode and fix V2 slot accounting (#65895) <a href="https://github.com/openai/codex/pull/65895" target="_blank" rel="noopener">#65895</a></td>
+              <td class="nowrap">jif</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Extensions / Hooks" data-search="77185392d7d167d9c350eba079904e13eacb0bba 77185392d7 jif chunk large remote hook inputs (#65892) extensions / hooks">
+              <td class="nowrap"><code>77185392d7</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Extensions / Hooks</span></td>
+              <td>Chunk large remote hook inputs (#65892) <a href="https://github.com/openai/codex/pull/65892" target="_blank" rel="noopener">#65892</a></td>
+              <td class="nowrap">jif</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Sandbox / Security" data-search="582e5f8ff3e086b733c1cc86db690fb0cd30bae9 582e5f8ff3 jif reject invalid working directories when spawning pty processes (#65872) sandbox / security">
+              <td class="nowrap"><code>582e5f8ff3</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Sandbox / Security</span></td>
+              <td>Reject invalid working directories when spawning PTY processes (#65872) <a href="https://github.com/openai/codex/pull/65872" target="_blank" rel="noopener">#65872</a></td>
+              <td class="nowrap">jif</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Agent Core" data-search="b787c57d574c8883788c3b72be7dc5850ad4352c b787c57d57 surajs-oai honor the direct-message setting for v3 agents (#65866) agent core">
+              <td class="nowrap"><code>b787c57d57</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Agent Core</span></td>
+              <td>Honor the direct-message setting for V3 agents (#65866) <a href="https://github.com/openai/codex/pull/65866" target="_blank" rel="noopener">#65866</a></td>
+              <td class="nowrap">surajs-oai</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Sandbox / Security" data-search="3ce8141ab3590a1afb0e5845e2e1e90647f36910 3ce8141ab3 alvin explain how to fix workload identity and helper setup errors (#65835) sandbox / security">
+              <td class="nowrap"><code>3ce8141ab3</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Sandbox / Security</span></td>
+              <td>Explain how to fix workload identity and helper setup errors (#65835) <a href="https://github.com/openai/codex/pull/65835" target="_blank" rel="noopener">#65835</a></td>
+              <td class="nowrap">Alvin</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Extensions / Hooks" data-search="443bf281ecd6191f515a00c9a6f4a9943b463c6a 443bf281ec alex kira group goal tools under the `goals` namespace (#65829) extensions / hooks">
+              <td class="nowrap"><code>443bf281ec</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Extensions / Hooks</span></td>
+              <td>Group goal tools under the `goals` namespace (#65829) <a href="https://github.com/openai/codex/pull/65829" target="_blank" rel="noopener">#65829</a></td>
+              <td class="nowrap">Alex Kira</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Models / Cloud" data-search="363d8bcd70aaffe2285a8f2750265d5c18b2439b 363d8bcd70 benjamin carlsson reuse the thread setup helper in the cloud model selection test (#65820) models / cloud">
+              <td class="nowrap"><code>363d8bcd70</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Models / Cloud</span></td>
+              <td>Reuse the thread setup helper in the cloud model selection test (#65820) <a href="https://github.com/openai/codex/pull/65820" target="_blank" rel="noopener">#65820</a></td>
+              <td class="nowrap">Benjamin Carlsson</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Sandbox / Security" data-search="e6944d088c925336f95bab7e9903c26674d58969 e6944d088c hung include file-backed tool audio transcripts in guardian context (#65817) sandbox / security">
+              <td class="nowrap"><code>e6944d088c</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Sandbox / Security</span></td>
+              <td>Include file-backed tool audio transcripts in Guardian context (#65817) <a href="https://github.com/openai/codex/pull/65817" target="_blank" rel="noopener">#65817</a></td>
+              <td class="nowrap">Hung</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="TUI / CLI" data-search="c29b9840f65983f4b23aca30ff84fb55c2b94208 c29b9840f6 benjamin carlsson show staged cloud model selections in the tui status line (#65816) tui / cli">
+              <td class="nowrap"><code>c29b9840f6</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">TUI / CLI</span></td>
+              <td>Show staged Cloud model selections in the TUI status line (#65816) <a href="https://github.com/openai/codex/pull/65816" target="_blank" rel="noopener">#65816</a></td>
+              <td class="nowrap">Benjamin Carlsson</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="App Server" data-search="1d219ebce2a82687c153ba2bf21dd591e7d00077 1d219ebce2 willson-oai let app-server clients choose a web search backend per thread (#65815) app server">
+              <td class="nowrap"><code>1d219ebce2</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">App Server</span></td>
+              <td>Let app-server clients choose a web search backend per thread (#65815) <a href="https://github.com/openai/codex/pull/65815" target="_blank" rel="noopener">#65815</a></td>
+              <td class="nowrap">willson-oai</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Extensions / Hooks" data-search="978b5db05ac60abab83ef443fd6aff492c2b856d 978b5db05a ryan taylor report messages from `userpromptsubmit` hooks that allow prompts (#65814) extensions / hooks">
+              <td class="nowrap"><code>978b5db05a</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Extensions / Hooks</span></td>
+              <td>Report messages from `UserPromptSubmit` hooks that allow prompts (#65814) <a href="https://github.com/openai/codex/pull/65814" target="_blank" rel="noopener">#65814</a></td>
+              <td class="nowrap">Ryan Taylor</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Extensions / Hooks" data-search="30a9e69edd5c433dce81f5b81f16f141e27d546f 30a9e69edd alex daley omit skill descriptions from model-facing catalogs by default (#65812) extensions / hooks">
+              <td class="nowrap"><code>30a9e69edd</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Extensions / Hooks</span></td>
+              <td>Omit skill descriptions from model-facing catalogs by default (#65812) <a href="https://github.com/openai/codex/pull/65812" target="_blank" rel="noopener">#65812</a></td>
+              <td class="nowrap">Alex Daley</td>
+            </tr>
+            
+            <tr class="commit-row" data-module="Agent Core" data-search="b3771f9335e0cf53510a369282d506ee191c834d b3771f9335 ptiet-oai default to compact standalone web search instructions (#65811) agent core">
+              <td class="nowrap"><code>b3771f9335</code></td>
+              <td class="nowrap">2026-12-05</td>
+              <td><span class="badge badge-slate">Agent Core</span></td>
+              <td>Default to compact standalone web search instructions (#65811) <a href="https://github.com/openai/codex/pull/65811" target="_blank" rel="noopener">#65811</a></td>
+              <td class="nowrap">ptiet-oai</td>
+            </tr>
+            
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="docs">
+        <div class="sec-head">
+          <h2>项目文档入口</h2>
+          <span class="sec-source">来源：自动扫描 <code>docs/*.md</code> 与仓库核心文档</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>分类</th><th>文档路径</th><th>内容说明</th><th>大小</th><th>最近更新</th></tr>
+            </thead>
+            <tbody>
+              
+            <tr>
+              <td><span class="badge badge-slate">核心入口</span></td>
+              <td><a href="../README.md"><code>README.md</code></a></td>
+              <td>项目简介、安装方式、快速开始与官方文档索引</td>
+              <td class="nowrap">3.3 KB</td>
+              <td class="nowrap">2026-07-23</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">核心入口</span></td>
+              <td><a href="../CHANGELOG.md"><code>CHANGELOG.md</code></a></td>
+              <td>Unreleased 变更与 GitHub Releases 入口</td>
+              <td class="nowrap">0.3 KB</td>
+              <td class="nowrap">2026-09-23</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">核心入口</span></td>
+              <td><a href="../SECURITY.md"><code>SECURITY.md</code></a></td>
+              <td>安全漏洞披露与响应策略</td>
+              <td class="nowrap">0.9 KB</td>
+              <td class="nowrap">2026-04-15</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">核心入口</span></td>
+              <td><a href="../codex-rs/app-server/README.md"><code>codex-rs/app-server/README.md</code></a></td>
+              <td>App Server 协议特性、审批检查点、流式检索与兼容性说明</td>
+              <td class="nowrap">73.1 KB</td>
+              <td class="nowrap">2026-12-05</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">核心入口</span></td>
+              <td><a href="../sdk/typescript/README.md"><code>sdk/typescript/README.md</code></a></td>
+              <td>TypeScript SDK (@openai/codex-sdk) 使用说明</td>
+              <td class="nowrap">5.0 KB</td>
+              <td class="nowrap">2026-08-16</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">核心入口</span></td>
+              <td><a href="../sdk/python/README.md"><code>sdk/python/README.md</code></a></td>
+              <td>Python SDK (openai-codex) 使用与生成说明</td>
+              <td class="nowrap">1.9 KB</td>
+              <td class="nowrap">2026-09-09</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="CLA.md"><code>docs/CLA.md</code></a></td>
+              <td>贡献者许可协议说明</td>
+              <td class="nowrap">2.0 KB</td>
+              <td class="nowrap">2025-10-03</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="agents_md.md"><code>docs/agents_md.md</code></a></td>
+              <td>AGENTS.md 指令约定说明</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2026-06-18</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="authentication.md"><code>docs/authentication.md</code></a></td>
+              <td>ChatGPT 账号登录与 API Key 认证配置</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2026-01-02</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="config.md"><code>docs/config.md</code></a></td>
+              <td>Codex 配置项与配置文件路径说明</td>
+              <td class="nowrap">0.7 KB</td>
+              <td class="nowrap">2026-05-12</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="contributing.md"><code>docs/contributing.md</code></a></td>
+              <td>社区贡献政策（Issue 优先）、Bug 报告规范与行为准则</td>
+              <td class="nowrap">2.6 KB</td>
+              <td class="nowrap">2026-08-17</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="example-config.md"><code>docs/example-config.md</code></a></td>
+              <td>常用配置模板与示例</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2026-01-02</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="exec.md"><code>docs/exec.md</code></a></td>
+              <td>非交互模式（codex exec）与 CI 集成说明</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2026-01-02</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="execpolicy.md"><code>docs/execpolicy.md</code></a></td>
+              <td>命令执行策略与前缀规则说明</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2026-01-02</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="getting-started.md"><code>docs/getting-started.md</code></a></td>
+              <td>新手入门与基础工作流</td>
+              <td class="nowrap">0.2 KB</td>
+              <td class="nowrap">2026-01-02</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="install.md"><code>docs/install.md</code></a></td>
+              <td>系统要求、Rust/just/nextest/DotSlash 源码构建与日志调试指南</td>
+              <td class="nowrap">2.7 KB</td>
+              <td class="nowrap">2026-06-13</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="license.md"><code>docs/license.md</code></a></td>
+              <td>开源许可证说明</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2025-10-03</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="open-source-fund.md"><code>docs/open-source-fund.md</code></a></td>
+              <td>开源基金支持计划说明</td>
+              <td class="nowrap">0.3 KB</td>
+              <td class="nowrap">2025-10-03</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="sandbox.md"><code>docs/sandbox.md</code></a></td>
+              <td>本地沙箱隔离模式与安全边界说明</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2026-01-02</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="skills.md"><code>docs/skills.md</code></a></td>
+              <td>Skills 扩展机制与使用方式</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2025-12-21</td>
+            </tr>
+            
+            <tr>
+              <td><span class="badge badge-slate">docs/ 文档</span></td>
+              <td><a href="slash_commands.md"><code>docs/slash_commands.md</code></a></td>
+              <td>TUI 斜杠命令清单</td>
+              <td class="nowrap">0.1 KB</td>
+              <td class="nowrap">2026-01-02</td>
+            </tr>
+            
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="dev-env">
+        <div class="sec-head">
+          <h2>开发环境与常用构建 / 测试方式</h2>
+          <span class="sec-source">来源：<code>docs/install.md</code> · <code>justfile</code> · <code>package.json</code></span>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. 开发环境准备</h3>
+            <ul class="clean-list">
+              <li><strong>操作系统：</strong>macOS 12+、Ubuntu 20.04+/Debian 10+ 或 Windows 11 (WSL2)，建议 8GB+ 内存。</li>
+              <li><strong>Rust 工具链：</strong><code>1.99.1</code>（含 <code>rustfmt</code> / <code>clippy</code> / <code>rust-src</code>）。</li>
+              <li><strong>辅助工具：</strong><code>just</code>、<code>cargo-nextest</code>、<code>dotslash</code>；前端/SDK 需 Node <code>&gt;=24.22.1</code> + pnpm <code>&gt;=10.34.5</code>；Python SDK 需 <code>uv</code>。</li>
+            </ul>
+            <pre><button class="copy-btn" data-copy>复制</button><code>cargo install --locked just cargo-nextest dotslash
+just install</code></pre>
+          </div>
+          <div class="card">
+            <h3>2. 构建、运行与调试</h3>
+            <p class="muted small">根目录 <code>justfile</code> 默认在 <code>codex-rs</code> 下执行，避免传递 <code>--all-features</code>。</p>
+            <pre><button class="copy-btn" data-copy>复制</button><code># 编译并启动交互式 CLI / 非交互 exec
+just codex "explain this codebase"
+just exec "run unit tests"
+
+# 开启 TUI 明文诊断日志
+codex -c log_dir=./.codex-log</code></pre>
+          </div>
+          <div class="card">
+            <h3>3. 测试、格式化与 Lint</h3>
+            <p class="muted small">推荐按改动 crate 精确运行 nextest，显著缩短反馈周期。</p>
+            <pre><button class="copy-btn" data-copy>复制</button><code># 格式化与检查（Rust / Bazel / Python / justfile）
+just fmt
+just fmt-check
+just clippy -p codex-core
+
+# 按 crate 或全量运行 nextest
+just test -p codex-tui
+just test</code></pre>
+          </div>
+          <div class="card">
+            <h3>4. SDK 与基准测试</h3>
+            <p class="muted small">TS/Python SDK 分别在子目录维护，端到端基准测试走 Bazel。</p>
+            <pre><button class="copy-btn" data-copy>复制</button><code># TypeScript SDK
+pnpm --dir sdk/typescript test
+
+# Python SDK
+uv --directory sdk/python run pytest
+
+# 基准冒烟检查
+just bench-smoke
+just bench-e2e-smoke</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="conventions">
+        <div class="sec-head">
+          <h2>规范约定</h2>
+          <span class="sec-source">来源：<code>codex-rs/clippy.toml</code> · <code>docs/contributing.md</code> · <code>.github/workflows/</code></span>
+        </div>
+        <div class="grid-3">
+          
+            <div class="card">
+              <h3>代码格式与 Lint</h3>
+              <ul class="clean-list"><li>统一使用 just fmt / just fmt-check（调用 scripts/format.py 格式化 Rust、justfile、Bazel/Starlark 与 Python）。</li><li>Rust 侧执行 just clippy / just fix；codex-core 禁止直接 print_stdout / print_stderr。</li><li>TUI 禁止硬编码 Rgb/Indexed/white/black/yellow 颜色（clippy.toml 强制使用 ANSI 语义色）。</li><li>SQLite 连接必须经由 codex-state shim，禁止直接调用 sqlx::Pool::connect 等底层入口。</li><li>JS/TS 与 Markdown/YAML 使用根级 pnpm run format（Prettier）；Python 使用 ruff。</li></ul>
+              <div class="meta-strip">
+                <span><strong>数据来源:</strong> <code>justfile + codex-rs/clippy.toml + package.json</code></span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <h3>测试与构建约定</h3>
+              <ul class="clean-list"><li>本地日常测试优先使用 cargo-nextest：just test -p &lt;crate&gt; 或 just test（默认 RUST_MIN_STACK=8MiB）。</li><li>Workspace Crate 禁止启用额外 features，日常开发不加 --all-features。</li><li>大文件体积受 .github/workflows/blob-size-policy.yml 约束，依赖许可证受 cargo-deny.yml 约束。</li><li>基准测试支持 just bench-smoke（Cargo）与 just bench-e2e-smoke（Bazel）。</li></ul>
+              <div class="meta-strip">
+                <span><strong>数据来源:</strong> <code>docs/install.md + justfile + .github/workflows</code></span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <h3>协作与贡献规范</h3>
+              <ul class="clean-list"><li>上游 openai/codex 仓库通过 Issue 收集 Bug 报告、根因分析与需求，不接受外部 PR（见 docs/contributing.md）。</li><li>内部/Fork 开发遵循特性分支 + 自动化检查（repo-checks / codespell / rust-ci / sdk.yml）。</li><li>安全漏洞通过 SECURITY.md 流程私密披露，禁止在公开 Issue 暴露密钥或凭据。</li></ul>
+              <div class="meta-strip">
+                <span><strong>数据来源:</strong> <code>docs/contributing.md + SECURITY.md</code></span>
+              </div>
+            </div>
+            
+        </div>
+      </section>
+
+      <section id="decisions">
+        <div class="sec-head">
+          <h2>关键架构决策（ADR 摘要）</h2>
+          <span class="sec-source">来源：<code>docs/project-dashboard-data.json</code> + 代码库结构实证</span>
+        </div>
+        
+            <div class="card">
+              <div class="card-top">
+                <h3>ADR-01 · Rust Edition 2024 细粒度 Workspace 拆分并禁止 Workspace Crate Features</h3>
+                <span class="badge badge-green">已采纳</span>
+              </div>
+              <p><strong>背景与原因：</strong>将协议、配置、状态、沙箱、工具、扩展与 UI 拆分为 175 个独立 Crate，避免条件编译组合爆炸（justfile 明确提示无需 --all-features）。</p>
+              <p><strong>影响：</strong>模块边界清晰，支持按 crate 精确运行 just test -p &lt;crate&gt;；但全量首次编译耗时较高。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Core Architecture</span>
+                <span><strong>决策时间:</strong> 2026-08</span>
+                <span><strong>数据来源:</strong> <code>codex-rs/Cargo.toml + justfile</code></span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-top">
+                <h3>ADR-02 · Protocol-First：由 app-server-protocol JSON Schema 驱动多端与 SDK</h3>
+                <span class="badge badge-green">已采纳</span>
+              </div>
+              <p><strong>背景与原因：</strong>桌面应用、IDE 插件、TypeScript SDK 与 Python SDK（datamodel-code-generator）共享同一份 JSON Schema，避免多语言手工维护漂移。</p>
+              <p><strong>影响：</strong>保证协议一致性与前向兼容；实验性能力通过 experimentalApi 显式协商。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> App Server &amp; SDK Team</span>
+                <span><strong>决策时间:</strong> 2026-09</span>
+                <span><strong>数据来源:</strong> <code>sdk/python/pyproject.toml + codex-rs/app-server-protocol</code></span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-top">
+                <h3>ADR-03 · 多层纵深安全：OS 沙箱 + 网络代理白名单 + ExecPolicy + Guardian</h3>
+                <span class="badge badge-green">已采纳</span>
+              </div>
+              <p><strong>背景与原因：</strong>本地 Coding Agent 直接执行 Shell 与读写仓库，必须结合内核级隔离（bwrap/Windows Sandbox）、网络域策略与人工确认检查点。</p>
+              <p><strong>影响：</strong>高风险操作受 prompt-user / humanCommand 强制拦截，保障默认安全。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Security Team</span>
+                <span><strong>决策时间:</strong> 2026-10</span>
+                <span><strong>数据来源:</strong> <code>codex-rs/sandboxing + codex-rs/app-server/README.md</code></span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-top">
+                <h3>ADR-04 · SQLite 连接统一经由 codex-state shim 管理，禁止直接调用 sqlx 连接入口</h3>
+                <span class="badge badge-green">已采纳</span>
+              </div>
+              <p><strong>背景与原因：</strong>通过 clippy.toml disallowed-methods 强制约束 SQLite pragma、锁模式与 NFS 兼容迁移行为一致。</p>
+              <p><strong>影响：</strong>降低本地状态库损坏风险，统一支持 migrate-nfs-db 等恢复工具。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Storage Team</span>
+                <span><strong>决策时间:</strong> 2026-10</span>
+                <span><strong>数据来源:</strong> <code>codex-rs/clippy.toml + codex-rs/state</code></span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-top">
+                <h3>ADR-05 · 单二进制 Multitool CLI + npm / Homebrew / DotSlash 多通道分发</h3>
+                <span class="badge badge-green">已采纳</span>
+              </div>
+              <p><strong>背景与原因：</strong>主二进制 codex 通过 arg0/子命令承载 TUI、exec、app-server、exec-server 与 sandbox，减少安装复杂度。</p>
+              <p><strong>影响：</strong>用户开箱即用，支持独立安装脚本、npm @openai/codex 与 Python cli-bin 封装。</p>
+              <div class="meta-strip">
+                <span><strong>负责人:</strong> Distribution Team</span>
+                <span><strong>决策时间:</strong> 2026-07</span>
+                <span><strong>数据来源:</strong> <code>README.md + codex-rs/cli/src/main.rs</code></span>
+              </div>
+            </div>
+            
+      </section>
+
+      <section id="releases">
+        <div class="sec-head">
+          <h2>版本记录与日常自动维护机制</h2>
+          <span class="sec-source">来源：<code>CHANGELOG.md</code> · <code>git tag</code> · <code>.github/workflows/update-project-dashboard.yml</code></span>
+        </div>
+        <div class="grid-2">
+          
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <h3>Unreleased (main)</h3>
+                  <span class="muted small">通道：nightly / main · 日期：2026-12-06</span>
+                </div>
+                <span class="badge badge-blue">进行中</span>
+              </div>
+              <ul class="clean-list"><li>Settings 工具支持动态调整 reasoning effort，支持将审批通过的 subagent 并发上限保存为默认值（#65909 / #65907 / #65897）。</li><li>Code Mode 暴露实时 turn 设置并修复 V2 slot 计数；远程 Hook 支持大输入分块（#65895 / #65892）。</li><li>App Server 支持每线程选择 Web Search 后端；Guardian 上下文支持文件型音频转写（#65815 / #65817）。</li><li>修复 unified exec 无法创建进程时缺失命令生命周期事件的问题（#44557）。</li></ul>
+              <div class="meta-strip">
+                <span><strong>数据来源:</strong> <code>CHANGELOG.md + git log</code></span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <h3>CLI Bin 0.153.4 (Python SDK 锁定基线)</h3>
+                  <span class="muted small">通道：stable · 日期：2026-09-09</span>
+                </div>
+                <span class="badge badge-green">已发布</span>
+              </div>
+              <ul class="clean-list"><li>sdk/python/pyproject.toml 锁定 openai-codex-cli-bin==0.153.4 作为 Python SDK 默认二进制基线。</li><li>完整发布历史与跨平台预编译产物托管于 GitHub Releases 与 releases.openai.com/codex。</li></ul>
+              <div class="meta-strip">
+                <span><strong>数据来源:</strong> <code>sdk/python/pyproject.toml + README.md</code></span>
+              </div>
+            </div>
+            
+        </div>
+        
+        <div class="subcard" style="margin-top:12px">
+          <div class="subcard-head">
+            <strong>CHANGELOG.md · Unreleased 自动摘录</strong>
+            <span class="badge badge-blue">自动同步</span>
+          </div>
+          <ul class="clean-list"><li>Fix missing command lifecycle events when unified exec cannot create a process, preserving approval rejection and sandbox retry behavior. Thanks @Marvinthebored ([#44557](https://github.com/openai/codex/issues/44557)).</li></ul>
+        </div>
+        
+        <div class="card" style="margin-top:12px">
+          <div class="card-top">
+            <h3>日常自动维护机制</h3>
+            <span class="badge badge-green">已配置</span>
+          </div>
+          <p class="muted small">本看板采用「代码态自动采集 + JSON 人工状态维护」双源融合模式，重复运行幂等，无变化时不产生冗余 diff：</p>
+          <ul class="clean-list">
+            <li><strong>按需本地同步：</strong>修改 <code>docs/project-dashboard-data.json</code>（待办/里程碑/风险/决策）或合入新代码后，执行 <code>just update-dashboard</code> 或 <code>python3 scripts/update_project_dashboard.py</code> 立即更新页面；CI 可用 <code>--check</code> 校验同步状态。</li>
+            <li><strong>每日定时与触发同步：</strong>GitHub Actions 工作流 <code>.github/workflows/update-project-dashboard.yml</code> 每日定时（UTC 01:00 / CST 09:00）、手动 <code>workflow_dispatch</code> 以及 <code>main</code> 分支涉及文档/配置变更时自动重新生成并提交 <code>docs/project-dashboard.html</code>。</li>
+            <li><strong>本地 Git Tags：</strong>当前本地克隆未拉取 Git Tags（完整发布历史见上游 GitHub Releases）</li>
+          </ul>
+          <div class="meta-strip">
+            <span><strong>生成器:</strong> <code>scripts/update_project_dashboard.py</code></span>
+            <span><strong>人工数据源:</strong> <code>docs/project-dashboard-data.json</code></span>
+            <span><strong>工作流:</strong> <code>.github/workflows/update-project-dashboard.yml</code></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Todo filtering
+    (function () {
+      const searchEl = document.getElementById('todo-search');
+      const statusEl = document.getElementById('todo-status-filter');
+      const prioEl = document.getElementById('todo-priority-filter');
+      const countEl = document.getElementById('todo-count-label');
+      const rows = Array.from(document.querySelectorAll('.todo-row'));
+
+      function filterTodos() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const st = statusEl.value;
+        const pr = prioEl.value;
+        let visible = 0;
+        rows.forEach((row) => {
+          const okQ = !q || row.dataset.search.includes(q);
+          const okSt = !st || row.dataset.status === st;
+          const okPr = !pr || row.dataset.priority === pr;
+          const show = okQ && okSt && okPr;
+          row.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        countEl.textContent = `显示 ${visible} / ${rows.length} 项`;
+      }
+      [searchEl, statusEl, prioEl].forEach((el) => el.addEventListener('input', filterTodos));
+      [statusEl, prioEl].forEach((el) => el.addEventListener('change', filterTodos));
+    })();
+
+    // Commit filtering
+    (function () {
+      const searchEl = document.getElementById('commit-search');
+      const modEl = document.getElementById('commit-module-filter');
+      const countEl = document.getElementById('commit-count-label');
+      const rows = Array.from(document.querySelectorAll('.commit-row'));
+
+      function filterCommits() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const mod = modEl.value;
+        let visible = 0;
+        rows.forEach((row) => {
+          const okQ = !q || row.dataset.search.includes(q);
+          const okMod = !mod || row.dataset.module === mod;
+          const show = okQ && okMod;
+          row.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        countEl.textContent = `显示 ${visible} / ${rows.length} 条`;
+      }
+      searchEl.addEventListener('input', filterCommits);
+      modEl.addEventListener('change', filterCommits);
+    })();
+
+    // Copy buttons
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.parentElement.querySelector('code');
+        if (!code) return;
+        navigator.clipboard.writeText(code.innerText).then(() => {
+          const prev = btn.textContent;
+          btn.textContent = '已复制';
+          setTimeout(() => (btn.textContent = prev), 1400);
+        });
+      });
+    });
+
+    // Sidebar active section tracking
+    (function () {
+      const links = Array.from(document.querySelectorAll('.nav-list a'));
+      const sections = links
+        .map((a) => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              links.forEach((a) =>
+                a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id)
+              );
+            }
+          });
+        },
+        { rootMargin: '-15% 0px -70% 0px' }
+      );
+      sections.forEach((s) => observer.observe(s));
+    })();
+  </script>
+</body>
+</html>

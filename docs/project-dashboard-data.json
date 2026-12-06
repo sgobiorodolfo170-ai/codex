@@ -1,0 +1,309 @@
+{
+  "meta": {
+    "project_name": "Codex CLI",
+    "repo_slug": "sgobiorodolfo170-ai/codex",
+    "upstream_url": "https://github.com/openai/codex",
+    "license": "Apache-2.0",
+    "owner": "Codex Core Team",
+    "tagline": "OpenAI 本地运行的 AI 编程 Agent（Rust 多 Crate Workspace + TUI / App Server / Sandbox / TS & Python SDK）",
+    "description": "Codex CLI 面向本地终端、IDE 集成与自动化流水线，提供交互式 TUI、非交互 exec/review、JSON-RPC App Server 守护进程、独立 Exec Server、跨平台安全沙箱与可扩展的 MCP/Skills/Plugins/Memories 生态。",
+    "data_source_note": "人工维护项（里程碑、待办、关键决策、风险阻塞、版本补充）来自 docs/project-dashboard-data.json；代码统计、提交摘要、文档索引与工具链版本由 scripts/update_project_dashboard.py 自动提取。"
+  },
+  "milestones": [
+    {
+      "id": "M1",
+      "phase": "2026 Q4 · 当前迭代",
+      "title": "多 Agent 编排与子 Agent 并发控制",
+      "summary": "完善 V2/V3 多 Agent 协作、子 Agent 并发配额持久化、直接消息设置与 Settings 工具动态调整推理强度。",
+      "status": "in_progress",
+      "priority": "P0",
+      "owner": "Agent Runtime Team",
+      "target": "2026-12-20",
+      "progress": 82,
+      "updated_at": "2026-12-06",
+      "source": "docs/project-dashboard-data.json + git log (#65897/#65907/#65909)"
+    },
+    {
+      "id": "M2",
+      "phase": "2026 Q4 · 当前迭代",
+      "title": "App Server V2 与远程控制/流式检索",
+      "summary": "推进 thread/search/stream、账户隔离历史、人工命令检查点（humanCommand）与每线程 Web Search 后端选择。",
+      "status": "in_progress",
+      "priority": "P0",
+      "owner": "App Server Team",
+      "target": "2026-12-31",
+      "progress": 75,
+      "updated_at": "2026-12-06",
+      "source": "codex-rs/app-server/README.md + git log (#65815)"
+    },
+    {
+      "id": "M3",
+      "phase": "2026 Q4 · 持续加固",
+      "title": "跨平台沙箱与 Guardian 安全审查",
+      "summary": "统一 Linux Bubblewrap、macOS 与 Windows Sandbox 行为；在 Guardian 上下文中纳入音频转写与细粒度命令审批策略。",
+      "status": "in_progress",
+      "priority": "P0",
+      "owner": "Security & Sandbox Team",
+      "target": "2027-01-15",
+      "progress": 70,
+      "updated_at": "2026-12-06",
+      "source": "codex-rs/sandboxing + git log (#65817/#65872)"
+    },
+    {
+      "id": "M4",
+      "phase": "2027 Q1 · 规划中",
+      "title": "Code Mode 宿主与扩展生态标准化",
+      "summary": "稳定 code-mode-host 独立运行、Hook 大输入分块传输、内置 Skills 目录裁剪与 Plugin 归档校验。",
+      "status": "planned",
+      "priority": "P1",
+      "owner": "Extensions & SDK Team",
+      "target": "2027-02-15",
+      "progress": 45,
+      "updated_at": "2026-12-06",
+      "source": "codex-rs/code-mode* + git log (#65892/#65895/#65905)"
+    },
+    {
+      "id": "M5",
+      "phase": "2026 Q3 · 已达成",
+      "title": "Rust Edition 2024 Workspace 与多语言 SDK 协议对齐",
+      "summary": "完成 175 个 Crate 的 Workspace 模块化治理，统一由 app-server-protocol JSON Schema 驱动 Python/TypeScript SDK。",
+      "status": "completed",
+      "priority": "P1",
+      "owner": "Platform Team",
+      "target": "2026-10-31",
+      "progress": 100,
+      "updated_at": "2026-12-06",
+      "source": "codex-rs/Cargo.toml + sdk/python/pyproject.toml"
+    }
+  ],
+  "todos": [
+    {
+      "id": "TODO-01",
+      "title": "完善 App Server 实验性协议稳定化与客户端兼容文档",
+      "detail": "梳理 thread/search/stream、thread/memory/read、humanCommand 审批等 experimentalApi 的降级策略与 SDK 对齐清单。",
+      "status": "in_progress",
+      "priority": "P0",
+      "owner": "App Server Team",
+      "category": "协议与服务",
+      "updated_at": "2026-12-06",
+      "source": "codex-rs/app-server/README.md",
+      "related_paths": ["codex-rs/app-server/README.md", "codex-rs/app-server-protocol"]
+    },
+    {
+      "id": "TODO-02",
+      "title": "补齐 Windows 本地提供者选择与沙箱启动边界测试",
+      "detail": "结合近期 Windows 启动草稿保留与 PTY 工作目录校验修复，补充跨平台集成回归用例。",
+      "status": "in_progress",
+      "priority": "P0",
+      "owner": "CLI & Windows Team",
+      "category": "跨平台稳定性",
+      "updated_at": "2026-12-06",
+      "source": "git log (#65900/#65872)",
+      "related_paths": ["codex-rs/windows-sandbox-rs", "codex-rs/tui"]
+    },
+    {
+      "id": "TODO-03",
+      "title": "整理多 Agent 并发配额与推理强度默认值的用户配置说明",
+      "detail": "将新合入的 subagent 并发上限持久化与 reasoning effort 动态调整写入配置文档和示例。",
+      "status": "todo",
+      "priority": "P1",
+      "owner": "Docs & DX Team",
+      "category": "文档与体验",
+      "updated_at": "2026-12-06",
+      "source": "git log (#65907/#65909)",
+      "related_paths": ["docs/config.md", "docs/example-config.md"]
+    },
+    {
+      "id": "TODO-04",
+      "title": "评估 175-Crate Workspace 的增量构建与 Nextest 分层提速方案",
+      "detail": "优化 Bazel/Cargo 缓存命中率，减少高频修改 core/tui 时的本地编译与 CI 反馈耗时。",
+      "status": "todo",
+      "priority": "P1",
+      "owner": "Build & Infra Team",
+      "category": "工程效能",
+      "updated_at": "2026-12-06",
+      "source": "codex-rs/Cargo.toml + justfile",
+      "related_paths": ["justfile", "MODULE.bazel", ".github/workflows/rust-ci.yml"]
+    },
+    {
+      "id": "TODO-05",
+      "title": "同步 CHANGELOG.md 与 GitHub Releases 版本索引",
+      "detail": "当前 CHANGELOG.md 仅保留 Unreleased 条目，需保持日常版本摘要与关键破坏性变更可追溯。",
+      "status": "blocked",
+      "priority": "P2",
+      "owner": "Release Engineering",
+      "category": "发布治理",
+      "updated_at": "2026-12-06",
+      "source": "CHANGELOG.md",
+      "related_paths": ["CHANGELOG.md", ".github/workflows/rust-release.yml"]
+    },
+    {
+      "id": "TODO-06",
+      "title": "上线项目概览 HTML 看板与每日/按需自动同步机制",
+      "detail": "通过 scripts/update_project_dashboard.py、justfile 命令及 GitHub Actions 定时任务自动同步提交、文档与待办状态。",
+      "status": "done",
+      "priority": "P1",
+      "owner": "DevEx",
+      "category": "项目管理",
+      "updated_at": "2026-12-06",
+      "source": "scripts/update_project_dashboard.py",
+      "related_paths": ["docs/project-dashboard.html", "docs/project-dashboard-data.json", ".github/workflows/update-project-dashboard.yml"]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ADR-01",
+      "title": "Rust Edition 2024 细粒度 Workspace 拆分并禁止 Workspace Crate Features",
+      "status": "accepted",
+      "owner": "Core Architecture",
+      "date": "2026-08",
+      "rationale": "将协议、配置、状态、沙箱、工具、扩展与 UI 拆分为 175 个独立 Crate，避免条件编译组合爆炸（justfile 明确提示无需 --all-features）。",
+      "impact": "模块边界清晰，支持按 crate 精确运行 just test -p <crate>；但全量首次编译耗时较高。",
+      "source": "codex-rs/Cargo.toml + justfile"
+    },
+    {
+      "id": "ADR-02",
+      "title": "Protocol-First：由 app-server-protocol JSON Schema 驱动多端与 SDK",
+      "status": "accepted",
+      "owner": "App Server & SDK Team",
+      "date": "2026-09",
+      "rationale": "桌面应用、IDE 插件、TypeScript SDK 与 Python SDK（datamodel-code-generator）共享同一份 JSON Schema，避免多语言手工维护漂移。",
+      "impact": "保证协议一致性与前向兼容；实验性能力通过 experimentalApi 显式协商。",
+      "source": "sdk/python/pyproject.toml + codex-rs/app-server-protocol"
+    },
+    {
+      "id": "ADR-03",
+      "title": "多层纵深安全：OS 沙箱 + 网络代理白名单 + ExecPolicy + Guardian",
+      "status": "accepted",
+      "owner": "Security Team",
+      "date": "2026-10",
+      "rationale": "本地 Coding Agent 直接执行 Shell 与读写仓库，必须结合内核级隔离（bwrap/Windows Sandbox）、网络域策略与人工确认检查点。",
+      "impact": "高风险操作受 prompt-user / humanCommand 强制拦截，保障默认安全。",
+      "source": "codex-rs/sandboxing + codex-rs/app-server/README.md"
+    },
+    {
+      "id": "ADR-04",
+      "title": "SQLite 连接统一经由 codex-state shim 管理，禁止直接调用 sqlx 连接入口",
+      "status": "accepted",
+      "owner": "Storage Team",
+      "date": "2026-10",
+      "rationale": "通过 clippy.toml disallowed-methods 强制约束 SQLite pragma、锁模式与 NFS 兼容迁移行为一致。",
+      "impact": "降低本地状态库损坏风险，统一支持 migrate-nfs-db 等恢复工具。",
+      "source": "codex-rs/clippy.toml + codex-rs/state"
+    },
+    {
+      "id": "ADR-05",
+      "title": "单二进制 Multitool CLI + npm / Homebrew / DotSlash 多通道分发",
+      "status": "accepted",
+      "owner": "Distribution Team",
+      "date": "2026-07",
+      "rationale": "主二进制 codex 通过 arg0/子命令承载 TUI、exec、app-server、exec-server 与 sandbox，减少安装复杂度。",
+      "impact": "用户开箱即用，支持独立安装脚本、npm @openai/codex 与 Python cli-bin 封装。",
+      "source": "README.md + codex-rs/cli/src/main.rs"
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-01",
+      "title": "大型 Rust Workspace 全量构建与测试耗时高",
+      "severity": "P1",
+      "status": "monitoring",
+      "owner": "Build & Infra Team",
+      "impact": "175 个 Crate 带来较高的冷启动编译时间与 target/ 磁盘占用，可能拖慢本地迭代与 CI 队列。",
+      "mitigation": "本地优先使用 just test -p <crate> 与 cargo-nextest；CI 结合 Bazel RBE 与增量缓存；严格禁止引入无必要 feature 组合。",
+      "updated_at": "2026-12-06",
+      "source": "docs/install.md + justfile"
+    },
+    {
+      "id": "RISK-02",
+      "title": "跨平台沙箱与终端行为差异（Linux / macOS / Windows WSL2）",
+      "severity": "P0",
+      "status": "active",
+      "owner": "Security & Sandbox Team",
+      "impact": "Bubblewrap、macOS 与 Windows Sandbox 在文件系统挂载、PTY 工作目录校验及剪贴板转发上存在平台特异性缺陷。",
+      "mitigation": "按平台拆分 CI（rust-ci-full-nextest-platform.yml / rust-release-windows.yml），关键修复同步补齐平台测试。",
+      "updated_at": "2026-12-06",
+      "source": ".github/workflows + git log (#65872/#65900)"
+    },
+    {
+      "id": "RISK-03",
+      "title": "App Server 实验性 API 与旧版客户端兼容性漂移",
+      "severity": "P1",
+      "status": "monitoring",
+      "owner": "App Server Team",
+      "impact": "旧客户端忽略新增过滤字段（如 includedThreadIds）或不支持 humanCommand 审批时可能导致误判或拒绝执行。",
+      "mitigation": "强制通过初始化能力位（experimentalApi / requiredHumanApproval）协商，并在 app-server/README.md 明确回退语义。",
+      "updated_at": "2026-12-06",
+      "source": "codex-rs/app-server/README.md"
+    },
+    {
+      "id": "RISK-04",
+      "title": "高频提交下的文档与版本说明滞后",
+      "severity": "P2",
+      "status": "blocked",
+      "owner": "Release Engineering",
+      "impact": "近 30 天提交超过 1500 次，仓库内 docs/*.md 多为外链跳转且 CHANGELOG.md 更新频率低，新人上手需翻查多处源码。",
+      "mitigation": "引入本自动化概览看板每日同步提交与状态，并逐步将关键变更沉淀到文档入口。",
+      "updated_at": "2026-12-06",
+      "source": "git log + CHANGELOG.md"
+    }
+  ],
+  "conventions": [
+    {
+      "category": "代码格式与 Lint",
+      "rules": [
+        "统一使用 just fmt / just fmt-check（调用 scripts/format.py 格式化 Rust、justfile、Bazel/Starlark 与 Python）。",
+        "Rust 侧执行 just clippy / just fix；codex-core 禁止直接 print_stdout / print_stderr。",
+        "TUI 禁止硬编码 Rgb/Indexed/white/black/yellow 颜色（clippy.toml 强制使用 ANSI 语义色）。",
+        "SQLite 连接必须经由 codex-state shim，禁止直接调用 sqlx::Pool::connect 等底层入口。",
+        "JS/TS 与 Markdown/YAML 使用根级 pnpm run format（Prettier）；Python 使用 ruff。"
+      ],
+      "source": "justfile + codex-rs/clippy.toml + package.json"
+    },
+    {
+      "category": "测试与构建约定",
+      "rules": [
+        "本地日常测试优先使用 cargo-nextest：just test -p <crate> 或 just test（默认 RUST_MIN_STACK=8MiB）。",
+        "Workspace Crate 禁止启用额外 features，日常开发不加 --all-features。",
+        "大文件体积受 .github/workflows/blob-size-policy.yml 约束，依赖许可证受 cargo-deny.yml 约束。",
+        "基准测试支持 just bench-smoke（Cargo）与 just bench-e2e-smoke（Bazel）。"
+      ],
+      "source": "docs/install.md + justfile + .github/workflows"
+    },
+    {
+      "category": "协作与贡献规范",
+      "rules": [
+        "上游 openai/codex 仓库通过 Issue 收集 Bug 报告、根因分析与需求，不接受外部 PR（见 docs/contributing.md）。",
+        "内部/Fork 开发遵循特性分支 + 自动化检查（repo-checks / codespell / rust-ci / sdk.yml）。",
+        "安全漏洞通过 SECURITY.md 流程私密披露，禁止在公开 Issue 暴露密钥或凭据。"
+      ],
+      "source": "docs/contributing.md + SECURITY.md"
+    }
+  ],
+  "releases": [
+    {
+      "version": "Unreleased (main)",
+      "date": "2026-12-06",
+      "status": "in_progress",
+      "channel": "nightly / main",
+      "highlights": [
+        "Settings 工具支持动态调整 reasoning effort，支持将审批通过的 subagent 并发上限保存为默认值（#65909 / #65907 / #65897）。",
+        "Code Mode 暴露实时 turn 设置并修复 V2 slot 计数；远程 Hook 支持大输入分块（#65895 / #65892）。",
+        "App Server 支持每线程选择 Web Search 后端；Guardian 上下文支持文件型音频转写（#65815 / #65817）。",
+        "修复 unified exec 无法创建进程时缺失命令生命周期事件的问题（#44557）。"
+      ],
+      "source": "CHANGELOG.md + git log"
+    },
+    {
+      "version": "CLI Bin 0.153.4 (Python SDK 锁定基线)",
+      "date": "2026-09-09",
+      "status": "released",
+      "channel": "stable",
+      "highlights": [
+        "sdk/python/pyproject.toml 锁定 openai-codex-cli-bin==0.153.4 作为 Python SDK 默认二进制基线。",
+        "完整发布历史与跨平台预编译产物托管于 GitHub Releases 与 releases.openai.com/codex。"
+      ],
+      "source": "sdk/python/pyproject.toml + README.md"
+    }
+  ]
+}
