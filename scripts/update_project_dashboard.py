@@ -414,9 +414,10 @@ def build_html(
         paths = " ".join(f"<code>{esc(p)}</code>" for p in t.get("related_paths", []))
         status_val = t.get("status", "todo")
         prio_val = t.get("priority", "P1")
+        related_search = " ".join(t.get("related_paths", []))
         todo_rows_html.append(
             f"""
-            <tr class="todo-row" data-status="{esc(status_val)}" data-priority="{esc(prio_val)}" data-search="{esc((t.get('id','') + ' ' + t.get('title','') + ' ' + t.get('detail','') + ' ' + t.get('owner','') + ' ' + t.get('category','')).lower())}">
+            <tr class="todo-row" data-status="{esc(status_val)}" data-priority="{esc(prio_val)}" data-search="{esc((t.get('id','') + ' ' + t.get('title','') + ' ' + t.get('detail','') + ' ' + t.get('owner','') + ' ' + t.get('category','') + ' ' + related_search).lower())}">
               <td><code>{esc(t.get("id", ""))}</code></td>
               <td>
                 <div class="cell-title">{esc(t.get("title", ""))}</div>
