@@ -66,20 +66,27 @@ def infer_commit_module(subject: str) -> str:
 
 
 def collect_git_info() -> dict[str, Any]:
+    # Exclude dashboard-only sync commits so committing docs/project-dashboard.html
+    # does not invalidate its own snapshot or trigger redundant daily commits.
+    non_dashboard_scope = ["--", ".", ":(exclude)docs/project-dashboard.html"]
+
     branch = run_git(["rev-parse", "--abbrev-ref", "HEAD"], "main")
-    head_short = run_git(["rev-parse", "--short=10", "HEAD"], "unknown")
-    head_date = run_git(["log", "-1", "--format=%cd", "--date=format:%Y-%m-%d %H:%M %z"], "unknown")
-    head_day = run_git(["log", "-1", "--format=%cd", "--date=short"], "unknown")
-    head_subject = run_git(["log", "-1", "--format=%s"], "")
+    head_short = run_git(["log", "-1", "--format=%h", "--abbrev=10", *non_dashboard_scope], "unknown")
+    head_date = run_git(
+        ["log", "-1", "--format=%cd", "--date=format:%Y-%m-%d %H:%M %z", *non_dashboard_scope],
+        "unknown",
+    )
+    head_day = run_git(["log", "-1", "--format=%cd", "--date=short", *non_dashboard_scope], "unknown")
+    head_subject = run_git(["log", "-1", "--format=%s", *non_dashboard_scope], "")
 
-    commits_7d = run_git(["rev-list", "--count", "--since=7 days ago", "HEAD"], "0")
-    commits_30d = run_git(["rev-list", "--count", "--since=30 days ago", "HEAD"], "0")
+    commits_7d = run_git(["rev-list", "--count", "--since=7 days ago", "HEAD", *non_dashboard_scope], "0")
+    commits_30d = run_git(["rev-list", "--count", "--since=30 days ago", "HEAD", *non_dashboard_scope], "0")
 
-    authors_30d_raw = run_git(["log", "--since=30 days ago", "--format=%an"], "")
+    authors_30d_raw = run_git(["log", "--since=30 days ago", "--format=%an", *non_dashboard_scope], "")
     authors_30d = sorted({a.strip() for a in authors_30d_raw.splitlines() if a.strip()})
 
     raw_commits = run_git(
-        ["log", "-n", "25", "--format=%H\t%h\t%ad\t%an\t%s", "--date=short"],
+        ["log", "-n", "25", "--format=%H\t%h\t%ad\t%an\t%s", "--date=short", *non_dashboard_scope],
         "",
     )
     commits: list[dict[str, str]] = []
