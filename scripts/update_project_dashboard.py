@@ -149,7 +149,20 @@ def parse_workspace_crates() -> dict[str, Any]:
         if m in ("cli", "tui", "arg0", "terminal-detection", "ansi-escape", "user-input"):
             categories["CLI 与终端交互"].append(m)
         elif m.startswith("ext/") or any(
-            k in m for k in ("mcp", "skill", "plugin", "memor", "hook", "connector", "code-mode", "mermaid", "realtime", "voice")
+            k in m
+            for k in (
+                "mcp",
+                "skill",
+                "plugin",
+                "memory",
+                "memories",
+                "hook",
+                "connector",
+                "code-mode",
+                "mermaid",
+                "realtime",
+                "voice",
+            )
         ):
             categories["扩展能力 (ext/* / MCP / Skills / Plugins)"].append(m)
         elif "app-server" in m or m.startswith("protocol") or m in ("uds", "tcp-tunnel", "websocket-client", "websocket-auth", "codex-experimental-api-macros"):
