@@ -472,7 +472,7 @@ def build_html(
         )
         commit_rows_html.append(
             f"""
-            <tr class="commit-row" data-module="{esc(c['module'])}" data-search="{esc((c['sha'] + ' ' + c['author'] + ' ' + c['subject'] + ' ' + c['module']).lower())}">
+            <tr class="commit-row" data-module="{esc(c['module'])}" data-search="{esc((c['full_sha'] + ' ' + c['sha'] + ' ' + c['author'] + ' ' + c['subject'] + ' ' + c['module']).lower())}">
               <td class="nowrap"><code>{esc(c["sha"])}</code></td>
               <td class="nowrap">{esc(c["date"])}</td>
               <td><span class="badge badge-slate">{esc(c["module"])}</span></td>
