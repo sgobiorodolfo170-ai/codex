@@ -203,3 +203,13 @@ log *args:
 [windows]
 log *args:
     $forwarded_args = @($args | Select-Object -Skip 1); if ($forwarded_args.Count -gt 0 -and $forwarded_args[0] -eq "--") { $forwarded_args = @($forwarded_args | Select-Object -Skip 1) }; cargo run -p codex-cli --bin logs_client -- @forwarded_args
+
+# Regenerate the project overview HTML dashboard from git history, docs, and dashboard data.
+[no-cd]
+update-dashboard *args:
+    {{ python }} {{ justfile_directory() }}/scripts/update_project_dashboard.py {args}
+
+# Verify that docs/project-dashboard.html is up to date.
+[no-cd]
+check-dashboard:
+    {{ python }} {{ justfile_directory() }}/scripts/update_project_dashboard.py --check
